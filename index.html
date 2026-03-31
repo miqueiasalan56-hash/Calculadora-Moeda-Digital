@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Calculadora de Moeda Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --card: #111118;
+    --border: #1e1e2e;
+    --accent: #f7931a;
+    --accent2: #ffd166;
+    --green: #06d6a0;
+    --red: #ef476f;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+  }
+
+  body {
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    font-family: 'Syne', sans-serif;
+    padding: 0;
+    position: relative;
+  }
+
+  /* Background image fixed */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url('https://radiopeaobrasil.com.br/wp-content/uploads/2018/01/bitcoin3.gif');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+    filter: saturate(1.3) brightness(0.35);
+  }
+
+  /* Dark gradient overlay for readability */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(10,10,15,0.55) 0%,
+      rgba(10,10,15,0.75) 40%,
+      rgba(10,10,15,0.90) 100%
+    );
+    z-index: 0;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    background: transparent;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* BG glow */
+  .phone::before {
+    content: '';
+    position: fixed;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(247,147,26,0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    padding: 0 0 40px;
+  }
+
+  /* Header */
+  .header {
+    padding: 56px 24px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .icon-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f7931a, #ffd166);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: #0a0a0f;
+    flex-shrink: 0;
+    box-shadow: 0 0 24px rgba(247,147,26,0.4);
+    animation: pulse-icon 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-icon {
+    0%, 100% { box-shadow: 0 0 24px rgba(247,147,26,0.4); }
+    50% { box-shadow: 0 0 40px rgba(247,147,26,0.7); }
+  }
+
+  .header-text h1 {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .header-text p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Live badge */
+  .live-badge {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    background: rgba(6,214,160,0.1);
+    border: 1px solid rgba(6,214,160,0.2);
+    border-radius: 20px;
+    padding: 4px 10px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  /* Price display */
+  .price-section {
+    margin: 0 16px 20px;
+    background: rgba(17,17,24,0.70);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .price-section::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  .coin-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .coin-select {
+    appearance: none;
+    background: rgba(247,147,26,0.08);
+    border: 1px solid rgba(247,147,26,0.2);
+    border-radius: 10px;
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 10px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .coin-select option {
+    background: #111118;
+    color: var(--text);
+  }
+
+  .price-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-left: auto;
+  }
+
+  .current-price {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: -1px;
+  }
+
+  .current-price span {
+    font-size: 20px;
+    color: var(--muted);
+  }
+
+  .price-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+  }
+
+  .price-change.up { background: rgba(6,214,160,0.12); color: var(--green); }
+  .price-change.down { background: rgba(239,71,111,0.12); color: var(--red); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  /* Input section */
+  .calc-section {
+    margin: 0 16px 20px;
+    background: rgba(17,17,24,0.70);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 16px;
+  }
+
+  .input-group {
+    margin-bottom: 14px;
+  }
+
+  .input-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--accent);
+  }
+
+  .input-prefix {
+    padding: 0 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.02);
+  }
+
+  input[type="number"] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    padding: 0 14px;
+    height: 44px;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  /* Slider */
+  .slider-group {
+    margin-bottom: 14px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .slider-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(247,147,26,0.1);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    outline: none;
+    position: relative;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f7931a, #ffd166);
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(247,147,26,0.5);
+  }
+
+  /* Result cards */
+  .results {
+    margin: 0 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .result-card {
+    background: rgba(17,17,24,0.70);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .result-card:active { transform: scale(0.97); }
+
+  .result-card.profit {
+    border-color: rgba(6,214,160,0.25);
+    background: linear-gradient(135deg, rgba(6,214,160,0.05), var(--card));
+  }
+
+  .result-card.loss {
+    border-color: rgba(239,71,111,0.25);
+    background: linear-gradient(135deg, rgba(239,71,111,0.05), var(--card));
+  }
+
+  .result-card.full {
+    grid-column: 1 / -1;
+    border-color: rgba(247,147,26,0.25);
+    background: linear-gradient(135deg, rgba(247,147,26,0.06), var(--card));
+  }
+
+  .result-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .result-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .result-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .result-value.positive { color: var(--green); }
+  .result-value.negative { color: var(--red); }
+  .result-value.accent { color: var(--accent); }
+
+  .result-sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-top: 4px;
+  }
+
+  /* ROI bar */
+  .roi-bar-wrap {
+    margin: 0 16px 20px;
+    background: rgba(17,17,24,0.70);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  .roi-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .roi-bar-bg {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .roi-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .roi-bar-fill.pos {
+    background: linear-gradient(90deg, var(--green), #a8edda);
+  }
+
+  .roi-bar-fill.neg {
+    background: linear-gradient(90deg, var(--red), #ffb3c1);
+  }
+
+  /* Scenario chips */
+  .scenarios {
+    margin: 0 16px 20px;
+  }
+
+  .scenarios-title {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip:active, .chip.active {
+    background: rgba(247,147,26,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .chip-icon { font-size: 14px; }
+
+  /* Bottom safe area */
+  .safe-bottom { height: 20px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="content">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="icon-wrap">₿</div>
+      <div class="header-text">
+        <h1>Calculadora</h1>
+        <p>Moeda Digital</p>
+      </div>
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        AO VIVO
+      </div>
+    </div>
+
+    <!-- Price Display -->
+    <div class="price-section">
+      <div class="coin-row">
+        <select class="coin-select" id="coinSelect" onchange="updateCoin()">
+          <option value="BTC">₿ BTC</option>
+          <option value="ETH">Ξ ETH</option>
+          <option value="SOL">◎ SOL</option>
+          <option value="BNB">⬡ BNB</option>
+        </select>
+        <span class="price-label" id="priceLabel">PREÇO ATUAL</span>
+      </div>
+      <div class="current-price"><span>R$ </span><span id="currentPrice">0,00</span></div>
+      <div class="price-change up" id="priceChange">
+        <span>▲</span><span id="changeVal">0.00%</span>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex; gap:16px; font-family:'Space Mono',monospace; font-size:11px; color:var(--muted);">
+        <div>Vol 24h<br><span style="color:var(--text); font-size:12px;" id="volDisplay">—</span></div>
+        <div>Mínimo<br><span style="color:var(--text); font-size:12px;" id="lowDisplay">—</span></div>
+        <div>Máximo<br><span style="color:var(--text); font-size:12px;" id="highDisplay">—</span></div>
+      </div>
+    </div>
+
+    <!-- Calculator -->
+    <div class="calc-section">
+      <div class="section-title">⚡ Simulação de Investimento</div>
+
+      <div class="input-group">
+        <label class="input-label">VALOR INVESTIDO</label>
+        <div class="input-wrap">
+          <div class="input-prefix">R$</div>
+          <input type="number" id="invested" value="1000" min="0" oninput="calculate()">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">PREÇO DE COMPRA (R$)</label>
+        <div class="input-wrap">
+          <div class="input-prefix">R$</div>
+          <input type="number" id="buyPrice" value="" min="0" oninput="calculate()" placeholder="Preço de entrada">
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <label class="input-label" style="margin:0">VARIAÇÃO ESPERADA</label>
+          <div class="slider-value" id="sliderLabel">+0%</div>
+        </div>
+        <input type="range" id="variation" min="-90" max="500" value="0" oninput="onSlider()">
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results">
+      <div class="result-card" id="profitCard">
+        <div class="result-icon">💰</div>
+        <div class="result-label">Lucro / Perda</div>
+        <div class="result-value" id="profitVal">R$ 0,00</div>
+        <div class="result-sub" id="profitSub">0%</div>
+      </div>
+      <div class="result-card">
+        <div class="result-icon">🪙</div>
+        <div class="result-label">Qtd. Moedas</div>
+        <div class="result-value accent" id="coinsVal">0.000000</div>
+        <div class="result-sub" id="coinSymbol">BTC</div>
+      </div>
+      <div class="result-card full" id="totalCard">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="result-icon">📈</div>
+            <div class="result-label">Total Estimado</div>
+            <div class="result-value" id="totalVal" style="font-size:26px;">R$ 1.000,00</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="result-label">Preço Alvo</div>
+            <div class="result-value" id="targetPrice" style="font-size:16px; color:var(--accent2);">R$ —</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROI bar -->
+    <div class="roi-bar-wrap">
+      <div class="roi-label-row">
+        <span style="font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); text-transform:uppercase;">ROI</span>
+        <span style="font-family:'Space Mono',monospace; font-size:13px; color:var(--text);" id="roiText">0.00%</span>
+      </div>
+      <div class="roi-bar-bg">
+        <div class="roi-bar-fill pos" id="roiBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Scenario chips -->
+    <div class="scenarios">
+      <div class="scenarios-title">Cenários Rápidos</div>
+      <div class="chips">
+        <div class="chip" onclick="setScenario(-50)"><span class="chip-icon">🔻</span>-50%</div>
+        <div class="chip" onclick="setScenario(-20)"><span class="chip-icon">📉</span>-20%</div>
+        <div class="chip" onclick="setScenario(0)"><span class="chip-icon">➡️</span>Neutro</div>
+        <div class="chip" onclick="setScenario(50)"><span class="chip-icon">📈</span>+50%</div>
+        <div class="chip" onclick="setScenario(100)"><span class="chip-icon">🚀</span>×2</div>
+        <div class="chip" onclick="setScenario(500)"><span class="chip-icon">🌕</span>×6</div>
+      </div>
+    </div>
+
+    <div class="safe-bottom"></div>
+  </div>
+</div>
+
+<script>
+const COINS = {
+  BTC: { name: 'Bitcoin', price: 0, change: 0 },
+  ETH: { name: 'Ethereum', price: 0, change: 0 },
+  SOL: { name: 'Solana', price: 0, change: 0 },
+  BNB: { name: 'BNB', price: 0, change: 0 }
+};
+
+// Simulated BRL prices (realistic approximations)
+const BASE_PRICES = {
+  BTC: 475000,
+  ETH: 18500,
+  SOL: 1450,
+  BNB: 3200
+};
+
+let currentCoin = 'BTC';
+let livePrice = BASE_PRICES.BTC;
+
+function simulateLiveData(coin) {
+  const base = BASE_PRICES[coin];
+  const variation = (Math.random() - 0.48) * 0.008; // small fluctuation
+  COINS[coin].price = base * (1 + variation);
+  COINS[coin].change = (Math.random() - 0.4) * 6; // -2.4% to 3.6%
+  return COINS[coin];
+}
+
+function fmt(n) {
+  return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function updateCoin() {
+  currentCoin = document.getElementById('coinSelect').value;
+  document.getElementById('coinSymbol').textContent = currentCoin;
+  refreshPrice();
+  // Set buy price field to current price
+  const coin = COINS[currentCoin];
+  document.getElementById('buyPrice').value = Math.round(coin.price);
+  calculate();
+}
+
+function refreshPrice() {
+  const coin = simulateLiveData(currentCoin);
+  livePrice = coin.price;
+
+  document.getElementById('currentPrice').textContent = fmt(coin.price);
+
+  const changeEl = document.getElementById('priceChange');
+  const changeVal = document.getElementById('changeVal');
+  const ch = coin.change;
+  changeVal.textContent = (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%';
+  changeEl.className = 'price-change ' + (ch >= 0 ? 'up' : 'down');
+  changeEl.querySelector('span').textContent = ch >= 0 ? '▲' : '▼';
+
+  // Simulated volume
+  const vols = { BTC: 'R$ 2.1B', ETH: 'R$ 850M', SOL: 'R$ 310M', BNB: 'R$ 190M' };
+  document.getElementById('volDisplay').textContent = vols[currentCoin];
+  document.getElementById('lowDisplay').textContent = 'R$ ' + fmt(coin.price * 0.971);
+  document.getElementById('highDisplay').textContent = 'R$ ' + fmt(coin.price * 1.032);
+
+  calculate();
+}
+
+function onSlider() {
+  const v = parseInt(document.getElementById('variation').value);
+  document.getElementById('sliderLabel').textContent = (v >= 0 ? '+' : '') + v + '%';
+
+  // update active chip
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+
+  calculate();
+}
+
+function setScenario(pct) {
+  document.getElementById('variation').value = pct;
+  document.getElementById('sliderLabel').textContent = (pct >= 0 ? '+' : '') + pct + '%';
+  document.querySelectorAll('.chip').forEach(c => {
+    c.classList.toggle('active', parseInt(c.textContent.replace(/[^-\d]/g,'')) === pct ||
+      (pct === 0 && c.textContent.includes('Neutro')));
+  });
+  calculate();
+}
+
+function calculate() {
+  const invested = parseFloat(document.getElementById('invested').value) || 0;
+  let buyPrice = parseFloat(document.getElementById('buyPrice').value) || livePrice;
+  const variation = parseInt(document.getElementById('variation').value) || 0;
+
+  const coins = buyPrice > 0 ? invested / buyPrice : 0;
+  const targetPriceVal = buyPrice * (1 + variation / 100);
+  const totalVal = coins * targetPriceVal;
+  const profit = totalVal - invested;
+  const roi = invested > 0 ? (profit / invested) * 100 : 0;
+
+  document.getElementById('coinsVal').textContent = coins.toFixed(6);
+  document.getElementById('profitVal').textContent = (profit >= 0 ? '+' : '') + 'R$ ' + fmt(Math.abs(profit));
+  document.getElementById('profitSub').textContent = (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%';
+  document.getElementById('totalVal').textContent = 'R$ ' + fmt(totalVal);
+  document.getElementById('targetPrice').textContent = 'R$ ' + fmt(targetPriceVal);
+  document.getElementById('roiText').textContent = (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%';
+
+  // Profit card classes
+  const pc = document.getElementById('profitCard');
+  pc.classList.remove('profit', 'loss');
+  const pv = document.getElementById('profitVal');
+  pv.classList.remove('positive', 'negative');
+  if (profit > 0) { pc.classList.add('profit'); pv.classList.add('positive'); }
+  else if (profit < 0) { pc.classList.add('loss'); pv.classList.add('negative'); }
+
+  // ROI bar
+  const bar = document.getElementById('roiBar');
+  const barPct = Math.min(Math.abs(roi) / 5, 100); // scale: 500% = full bar
+  bar.style.width = barPct + '%';
+  bar.className = 'roi-bar-fill ' + (roi >= 0 ? 'pos' : 'neg');
+}
+
+// Init
+simulateLiveData('BTC');
+simulateLiveData('ETH');
+simulateLiveData('SOL');
+simulateLiveData('BNB');
+
+document.getElementById('buyPrice').placeholder = 'Preço de entrada';
+updateCoin();
+
+// Auto refresh price every 4 seconds
+setInterval(refreshPrice, 4000);
+</script>
+</body>
+</html>
